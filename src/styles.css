@@ -1,0 +1,67 @@
+/* What only the calendar has; everything shared comes from @noah/ui. The days lie flat like paving, and today
+   is the one stone that stands on them. */
+html, body, #root { height: 100%; }
+#root { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 340px; }
+.top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 16px 20px 12px; }
+h1 { flex: 1; font-size: 27px; font-weight: 700; line-height: 1.25; }
+main { min-height: 0; padding: 0 16px 16px 20px; }
+#root > .ui-panel { grid-template-columns: minmax(0, 1fr); padding: 22px; gap: 18px; }
+
+/* Colours of the calendars, in the order they were added. */
+[data-color] { --color: var(--stone-dark); }
+[data-color="own"] { --color: var(--ink-2); }
+[data-color="off"] { --color: var(--danger); }
+[data-color="0"] { --color: light-dark(#1f7a76, #64c3bd); }
+[data-color="1"] { --color: light-dark(#a86512, #e0a95a); }
+[data-color="2"] { --color: light-dark(#83429a, #cf9be2); }
+[data-color="3"] { --color: light-dark(#4b7a26, #9dcb74); }
+[data-color="4"] { --color: light-dark(#a8406b, #ec9bbb); }
+
+.month { height: 100%; display: grid; grid-template-rows: 24px repeat(6, minmax(0, 1fr)); gap: 4px; }
+.names, .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.names span { font-size: 14px; font-weight: 500; color: var(--ink-2); padding-left: 9px; }
+.day { display: flex; flex-direction: column; min-width: 0; padding: 5px 5px 0; border: 0; border-radius: 8px; background: var(--panel); text-align: left; overflow: hidden; cursor: pointer; }
+.day:hover { background: var(--hover); }
+.day[data-outside] { background: none; }
+.day[data-outside] > * { opacity: 0.55; }
+.day[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+.day:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.number { flex: none; align-self: start; min-width: 25px; height: 26px; padding: 0 4px; font-size: 15px; font-weight: 600; line-height: 26px; text-align: center; font-variant-numeric: tabular-nums; }
+.day[data-off] .number { color: var(--danger); }
+.day[aria-current] .number { min-width: 27px; border-radius: 14px 14px 4px 4px; background: var(--accent); color: var(--accent-ink); }
+.event, .more { flex: none; height: 20px; margin-top: 2px; font-size: 13px; line-height: 20px; overflow: hidden; white-space: nowrap; }
+.event { padding: 0 5px 0 7px; border-radius: 4px; background: color-mix(in oklab, var(--color) 15%, transparent); box-shadow: inset 3px 0 0 var(--color); text-overflow: ellipsis; }
+.event[data-color="holiday"] { background: none; box-shadow: none; padding-left: 5px; color: var(--ink-2); }
+.event b { font-weight: 600; margin-right: 5px; font-variant-numeric: tabular-nums; }
+/* In a small window the title says more than the time. */
+@media (max-width: 1240px) { .event b { display: none; } }
+.more { padding-left: 7px; color: var(--ink-2); }
+
+.date h2 { font-size: 22px; font-weight: 700; line-height: 1.3; }
+.date p { color: var(--ink-2); }
+.list { display: grid; gap: 18px; }
+.list li { display: grid; gap: 2px; padding-left: 13px; box-shadow: inset 4px 0 0 var(--color); }
+.list h3 { font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.list p { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.list .note { display: block; max-height: 9.5em; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.list .ui-ask { margin-top: 6px; }
+.tools { display: flex; gap: 2px; margin-left: -4px; }
+
+form, #root > .ui-panel section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+form h2, section h2 { font-size: 18px; font-weight: 700; }
+section > header { display: flex; align-items: center; justify-content: space-between; min-height: 38px; }
+section + section { border-top: 1px solid var(--line); padding-top: 18px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pair .ui-field { min-width: 0; }
+.pair .ui-field input { min-width: 0; }
+.ui-field input[type="date"], .ui-field input[type="time"] { padding-inline: 9px 6px; font-variant-numeric: tabular-nums; }
+.pick { display: grid; gap: 4px; min-width: 0; }
+.pick label { font-size: 14px; font-weight: 500; }
+.pick span { position: relative; display: grid; }
+.pick select { appearance: none; width: 100%; min-height: 38px; padding: 5px 30px 5px 11px; background: var(--field); border: 1px solid var(--stone-dark); border-radius: var(--round); text-overflow: ellipsis; }
+.pick svg { position: absolute; right: 10px; top: 11px; pointer-events: none; color: var(--ink-2); }
+textarea { width: 100%; resize: vertical; padding: 8px 11px; background: var(--field); border: 1px solid var(--stone-dark); border-radius: var(--round); user-select: text; }
+.calendars { display: grid; gap: 12px; }
+.calendars li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 6px; padding-left: 12px; box-shadow: inset 4px 0 0 var(--color); }
+.calendars :is(.ui-hint, .ui-problem, .ui-ask) { grid-column: 1 / -1; }
+.version { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
