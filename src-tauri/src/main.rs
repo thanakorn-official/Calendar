@@ -1,5 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-//! NOAH Calendar: the month with Thai holidays, the user's own events and the calendars they already
+//! Calendar: the month with Thai holidays, the user's own events and the calendars they already
 //! have, and a word before something begins.
 
 mod diary;
@@ -9,22 +9,26 @@ mod ics;
 mod remind;
 mod settings;
 
-use chrono::{Duration, Local, NaiveDateTime, Utc};
+use chrono::{Datelike, Duration, Local, NaiveDateTime, Utc};
 use diary::Diary;
 use event::{Occurrence, Own};
 use feeds::{Feeds, Trouble, View, Web};
+use noah_kit::badge::{self, Bar, Mood};
 use noah_kit::selfupdate::{self, After, SelfUpdate, State};
-use noah_kit::{HIDDEN_ARG, autostart, files};
+use noah_kit::{HIDDEN_ARG, autostart, card, files};
 use serde::Serialize;
 use settings::{Language, Settings};
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Mutex, MutexGuard, PoisonError};
+use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_notification::NotificationExt;
 
+/// Windows starts the program under this name. Only what people see lost its "NOAH", so that copies from
+/// before 1.1.0 keep what they have.
 const PRODUCT: &str = "NOAH Calendar";
 const TRAY: &str = "calendar";
 /// Tells the window to read the overview and the events again.
@@ -252,6 +256,7 @@ fn watch(app: &AppHandle, wake: &Receiver<()>) {
             let _ = (app.notification().builder().title(event.title).body(text)).show();
         }
         last = now;
+        show_in_tray(app, now);
         // Reminders are at whole minutes, so nothing happens in between.
         let second = Local::now().timestamp_millis().rem_euclid(60_000) as u64;
         let next = std::time::Duration::from_millis(60_050 - second);
@@ -262,6 +267,24 @@ fn watch(app: &AppHandle, wake: &Receiver<()>) {
             Err(RecvTimeoutError::Disconnected) => return,
         }
     }
+}
+
+/// Today's date on the icon, and what is still to come today in the text below it.
+fn show_in_tray(app: &AppHandle, now: NaiveDateTime) {
+    let Some(tray) = app.tray_by_id(TRAY) else {
+        return;
+    };
+    let _ = tray.set_icon(Some(today(now)));
+    let tomorrow = (now.date() + Duration::days(1)).into();
+    let mut events: Vec<_> = (app.state::<App>().events(now, tomorrow).into_iter())
+        .map(|(event, _)| event)
+        .collect();
+    events.sort_by_key(|event| (!event.all_day, event.start));
+    let _ = tray.set_tooltip(Some(remind::today(&events)));
+}
+
+fn today(now: NaiveDateTime) -> Image<'static> {
+    badge::draw(&now.day().to_string(), Mood::Plain, Bar::Sheet)
 }
 
 fn show_window(app: &AppHandle) {
@@ -312,7 +335,7 @@ fn tray_menu(app: &AppHandle, language: Language) -> tauri::Result<Menu<tauri::W
 
 fn tray(app: &AppHandle, language: Language) -> tauri::Result<()> {
     TrayIconBuilder::with_id(TRAY)
-        .icon(tauri::include_image!("icons/32x32.png"))
+        .icon(today(Local::now().naive_local()))
         .tooltip("Calendar")
         .menu(&tray_menu(app, language)?)
         .show_menu_on_left_click(false)
@@ -325,10 +348,11 @@ fn tray(app: &AppHandle, language: Language) -> tauri::Result<()> {
             if let TrayIconEvent::Click {
                 button: MouseButton::Left,
                 button_state: MouseButtonState::Up,
+                rect,
                 ..
             } = event
             {
-                show_window(tray.app_handle());
+                card::toggle(tray.app_handle(), rect);
             }
         })
         .build(app)?;
@@ -344,6 +368,8 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(SelfUpdate::default())
         .invoke_handler(tauri::generate_handler![
+            card::card_fit,
+            card::card_close,
             overview,
             events,
             own_event,
@@ -391,6 +417,9 @@ fn main() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            if card::on_window_event(window, event) {
+                return;
+            }
             if let WindowEvent::Destroyed = event {
                 let app = window.app_handle();
                 let settings = app.state::<App>().settings();
@@ -402,7 +431,7 @@ fn main() {
             }
         })
         .build(tauri::generate_context!())
-        .expect("NOAH Calendar could not start");
+        .expect("Calendar could not start");
     app.run(|_, event| {
         // The last window closing is not the end: the reminders go on until "Quit".
         if let RunEvent::ExitRequested {

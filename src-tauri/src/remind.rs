@@ -29,6 +29,33 @@ pub fn due(
     due
 }
 
+/// Windows cuts a longer text off, in the middle of a word.
+const LONGEST: usize = 127;
+
+/// What is still to come today, for the text below the tray icon.
+pub fn today(events: &[Occurrence]) -> String {
+    let mut text = String::new();
+    for event in events {
+        let line = if event.all_day {
+            event.title.clone()
+        } else {
+            format!("{} {}", event.start.format("%H:%M"), event.title)
+        };
+        let more = usize::from(!text.is_empty());
+        if text.encode_utf16().count() + more + line.encode_utf16().count() > LONGEST {
+            break;
+        }
+        if more > 0 {
+            text.push('\n');
+        }
+        text.push_str(&line);
+    }
+    if text.is_empty() {
+        text.push_str("Calendar");
+    }
+    text
+}
+
 /// What the notice says below the title.
 pub fn words(event: &Occurrence, now: NaiveDateTime, language: Language) -> String {
     let th = language == Language::Th;
@@ -74,6 +101,16 @@ mod tests {
         event
             .within(time("2026-12-01 00:00"), time("2027-01-01 00:00"))
             .remove(0)
+    }
+
+    #[test]
+    fn the_tray_names_what_is_to_come_and_no_more_than_fits() {
+        let mut meeting = at("2026-12-25 14:00", "2026-12-25 15:00");
+        meeting.title = "ประชุม".into();
+        assert_eq!(today(&[]), "Calendar");
+        assert_eq!(today(std::slice::from_ref(&meeting)), "14:00 ประชุม");
+        let many = vec![meeting; 40];
+        assert!(today(&many).encode_utf16().count() <= LONGEST);
     }
 
     #[test]

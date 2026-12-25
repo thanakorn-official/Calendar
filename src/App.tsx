@@ -1,5 +1,5 @@
 /** The month on the left, the chosen day on the right. The panel also holds the form and the settings. */
-import { Button, IconButton, Panel, Problem } from "@noah/ui";
+import { Button, IconButton, Moai, Panel, Problem } from "@noah/ui";
 import { ChevronLeft, ChevronRight, Settings2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, onChanged, onSelfUpdate, type Occurrence, type Overview, type SelfUpdate, type Trouble } from "./api";
@@ -111,6 +111,7 @@ export function App() {
   return (
     <>
       <header className="top">
+        <Moai of="calendar" size={46} />
         <h1 aria-live="polite">{say(`${month}-01`, language, { month: "long", year: "numeric" })}</h1>
         {(self.step === "available" || self.step === "ready") && <Button kind="primary" onClick={() => void api.installUpdate()}>{t("update", { version: self.version })}</Button>}
         <Button disabled={chosen === today} onClick={() => choose(today, false)}>{t("today")}</Button>
@@ -122,7 +123,7 @@ export function App() {
         <Month days={days} chosen={chosen} today={today} events={map} room={room} colors={colors} mondayFirst={mondayFirst} language={language} t={t} onChoose={choose} />
       </main>
       <Panel edge="side">
-        {trouble && <Problem>{t(trouble)}</Problem>}
+        {trouble && <Problem close={{ name: t("dismiss"), run: () => setTrouble(null) }}>{t(trouble)}</Problem>}
         {side === "settings" ? <SettingsPanel overview={overview} self={self} colors={colors} t={t} keep={keep} />
           : side === "day" ? (
             <DayPanel key={chosen} day={chosen} today={today} events={map.get(chosen) ?? NONE} known={events.days === days} colors={colors} names={names} language={language} t={t} onAdd={() => add(chosen)}

@@ -42,10 +42,9 @@ export function DayPanel({ day, today, events, known, colors, names, language, t
                   </div>
                 )}
                 {asking === key && (
-                  <Ask danger text={t(event.repeats ? "removeWhich" : "removeAsk", { title: event.title })}>
-                    <Button autoFocus kind="danger" onClick={() => { setAsking(null); onRemove(event.event, event.start); }}>{t(event.repeats ? "removeOne" : "remove")}</Button>
+                  <Ask danger text={t(event.repeats ? "removeWhich" : "removeAsk", { title: event.title })} close={{ name: t("dismiss"), run: () => setAsking(null) }}>
+                    <Button kind="danger" onClick={() => { setAsking(null); onRemove(event.event, event.start); }}>{t(event.repeats ? "removeOne" : "remove")}</Button>
                     {event.repeats && <Button kind="danger" onClick={() => { setAsking(null); onRemove(event.event, null); }}>{t("removeAll")}</Button>}
-                    <Button onClick={() => setAsking(null)}>{t("cancel")}</Button>
                   </Ask>
                 )}
               </li>

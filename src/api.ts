@@ -51,6 +51,8 @@ export const api = {
   selfUpdate: () => invoke<SelfUpdate>("self_update_state"),
   checkUpdate: () => invoke<void>("self_update_check"),
   installUpdate: () => invoke<void>("self_update_install"),
+  fitCard: (height: number, first: boolean) => invoke<void>("card_fit", { height, first }),
+  closeCard: () => invoke<void>("card_close"),
 };
 export const onChanged = (run: () => void) => listen("calendar://changed", run);
 export const onSelfUpdate = (run: (state: SelfUpdate) => void) =>

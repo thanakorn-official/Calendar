@@ -2,6 +2,8 @@
    is the one stone that stands on them. */
 html, body, #root { height: 100%; }
 #root { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 340px; }
+/* The card beside the tray has no second column. */
+#root:has(> .ui-card) { display: block; }
 .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 16px 20px 12px; }
 h1 { flex: 1; font-size: 27px; font-weight: 700; line-height: 1.25; }
 main { min-height: 0; padding: 0 16px 16px 20px; }
@@ -49,6 +51,10 @@ main { min-height: 0; padding: 0 16px 16px 20px; }
 
 form, #root > .ui-panel section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 form h2, section h2 { font-size: 18px; font-weight: 700; }
+/* The card beside the tray */
+.free { color: var(--ink-2); }
+[data-off] b { color: var(--danger); }
+
 section > header { display: flex; align-items: center; justify-content: space-between; min-height: 38px; }
 section + section { border-top: 1px solid var(--line); padding-top: 18px; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

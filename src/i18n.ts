@@ -1,14 +1,14 @@
 import type { Language } from "./api";
 
 const th = {
-  previous: "เดือนก่อน", next: "เดือนถัดไป", today: "วันนี้", settings: "ตั้งค่า", more: "อีก {n}",
+  previous: "เดือนก่อน", next: "เดือนถัดไป", today: "วันนี้", settings: "ตั้งค่า", more: "อีก {n}", tomorrow: "พรุ่งนี้", free: "วันนี้ไม่มีนัด",
   empty: "วันนี้ยังไม่มีนัด", emptyDay: "ไม่มีนัด", add: "เพิ่มนัด", wholeDay: "ทั้งวัน", repeats: "นัดซ้ำ", dayOff: "วันหยุด", back: "กลับ",
   newEvent: "นัดใหม่", editEvent: "แก้นัด", title: "ชื่อนัด", titleHint: "เช่น ประชุมทีม หรือ จ่ายค่าบ้าน",
   day: "วันที่", from: "ตั้งแต่", to: "ถึง", begins: "เริ่ม", ends: "จบ",
   repeat: "ทำซ้ำ", never: "ไม่ซ้ำ", daily: "ทุกวัน", weekly: "ทุกสัปดาห์", monthly: "ทุกเดือน", yearly: "ทุกปี",
   remind: "เตือน", "remind.none": "ไม่เตือน", "remind.0": "ตอนถึงเวลา", "remind.10": "ก่อน 10 นาที", "remind.30": "ก่อน 30 นาที", "remind.60": "ก่อน 1 ชั่วโมง", "remind.1440": "ก่อน 1 วัน",
   "remind.-540": "9 โมงเช้าวันนั้น", "remind.900": "9 โมงเช้าวันก่อน",
-  note: "บันทึก", save: "บันทึกนัด", cancel: "ยกเลิก", edit: "แก้", remove: "ลบ",
+  note: "บันทึก", save: "บันทึกนัด", cancel: "ยกเลิก", dismiss: "ปิดคำเตือนนี้", edit: "แก้", remove: "ลบ",
   "missing.title": "ใส่ชื่อนัดก่อน", "missing.time": "ใส่วันและเวลาให้ครบ", "missing.order": "เวลาจบอยู่ก่อนเวลาเริ่ม",
   editAll: "นัดนี้ซ้ำหลายครั้ง แก้แล้วจะเปลี่ยนทุกครั้ง",
   removeAsk: "ลบ “{title}” ไหม", removeWhich: "“{title}” ซ้ำหลายครั้ง จะลบครั้งนี้หรือทั้งหมด", removeOne: "แค่ครั้งนี้", removeAll: "ลบทั้งหมด",
@@ -27,14 +27,14 @@ const th = {
 } as const;
 export type Key = keyof typeof th;
 const en: Record<Key, string> = {
-  previous: "Previous month", next: "Next month", today: "Today", settings: "Settings", more: "{n} more",
+  previous: "Previous month", next: "Next month", today: "Today", settings: "Settings", more: "{n} more", tomorrow: "Tomorrow", free: "Nothing today",
   empty: "Nothing planned today", emptyDay: "Nothing planned", add: "Add event", wholeDay: "All day", repeats: "Repeats", dayOff: "Public holiday", back: "Back",
   newEvent: "New event", editEvent: "Edit event", title: "Title", titleHint: "Team meeting, or pay the rent",
   day: "Day", from: "From", to: "To", begins: "Starts", ends: "Ends",
   repeat: "Repeat", never: "Never", daily: "Every day", weekly: "Every week", monthly: "Every month", yearly: "Every year",
   remind: "Remind me", "remind.none": "Never", "remind.0": "When it starts", "remind.10": "10 minutes before", "remind.30": "30 minutes before", "remind.60": "1 hour before", "remind.1440": "1 day before",
   "remind.-540": "At 9:00 that day", "remind.900": "At 9:00 the day before",
-  note: "Note", save: "Save event", cancel: "Cancel", edit: "Edit", remove: "Delete",
+  note: "Note", save: "Save event", cancel: "Cancel", dismiss: "Close this warning", edit: "Edit", remove: "Delete",
   "missing.title": "Give it a title first", "missing.time": "Fill in the day and the times", "missing.order": "It ends before it starts",
   editAll: "This event repeats. Your changes go to every time.",
   removeAsk: "Delete “{title}”?", removeWhich: "“{title}” repeats. Delete this time or all of them?", removeOne: "Only this time", removeAll: "Delete all",

@@ -6,10 +6,15 @@
   <source media="(prefers-color-scheme: dark)" srcset="docs/window-dark.png">
   <img src="docs/window-light.png" alt="หน้าต่าง Calendar: เดือนธันวาคม 2569 วันหยุดเป็นสีแดง และนัดของวันที่เลือกทางขวา" width="860">
 </picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/card-dark.png">
+  <img src="docs/card-light.png" alt="การ์ดข้างนาฬิกา: นัดของวันนี้และที่กำลังจะถึง" width="340">
+</picture>
 
 - วันหยุดราชการไทยและวันหยุดชดเชย ปี พ.ศ. เมื่อใช้ภาษาไทย
 - จดนัด ตั้งให้ซ้ำทุกวันถึงทุกปี และเตือนก่อนถึงเวลา แม้ปิดหน้าต่างไปแล้ว
 - แสดง Google Calendar, Outlook และ iCloud ด้วยลิงก์ iCal อ่านใหม่ทุก 30 นาที แก้นัดต้องทำที่ปฏิทินต้นทาง
+- ไอคอนข้างนาฬิกาบอกวันที่ คลิกเพื่อดูนัดวันนี้และที่กำลังจะถึง คลิกขวาเพื่อเปิดหน้าต่างหรือออก
 - ใช้คีย์บอร์ดได้: ลูกศรเลื่อนวัน, Page Up/Down เปลี่ยนเดือน, T กลับวันนี้, Ctrl+N เพิ่มนัด
 - ภาษาไทยและอังกฤษ ธีมสว่างและมืดตาม Windows อัปเดตตัวเองได้
 
@@ -19,7 +24,7 @@
 
 ## ติดตั้ง
 
-ติดตั้งผ่าน NOAH หรือโหลด `NOAH-Calendar_<เวอร์ชัน>_x64-setup.exe` จาก[หน้า Releases](https://github.com/thanakorn-official/Calendar/releases/latest) ไม่ต้องใช้สิทธิ์ผู้ดูแล
+ติดตั้งผ่าน NOAH หรือโหลด `Calendar_<เวอร์ชัน>_x64-setup.exe` จาก[หน้า Releases](https://github.com/thanakorn-official/Calendar/releases/latest) ไม่ต้องใช้สิทธิ์ผู้ดูแล
 
 ## พัฒนา
 
@@ -43,3 +48,7 @@ src-tauri/src/remind.rs  เตือนนัดไหน เมื่อไร
 ```
 
 ปล่อยเวอร์ชันใหม่ตาม[วิธีของ NOAH](https://github.com/thanakorn-official/NOAH/blob/main/docs/RELEASING.md)
+
+## ผู้สร้าง
+
+© 2026 Thanakorn Ruenayu ([@thanakorn-official](https://github.com/thanakorn-official)) โค้ดใช้สัญญาอนุญาต [MIT](LICENSE) ซึ่งให้นำไปใช้ต่อได้ แต่ต้องคงชื่อผู้สร้างไว้

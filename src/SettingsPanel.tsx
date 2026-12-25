@@ -1,4 +1,4 @@
-import { Ask, Button, Choice, Field, Hint, IconButton, Problem, Switch } from "@noah/ui";
+import { Ask, Button, Choice, Credit, Field, Hint, IconButton, Problem, Switch } from "@noah/ui";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api, type Overview, type SelfUpdate, type Settings, type Trouble } from "./api";
@@ -35,9 +35,8 @@ function Others({ overview, colors, t, keep }: { overview: Overview; colors: Rea
               <IconButton kind="quiet" icon={Trash2} name={t("removeNamed", { title: calendar.name })} onClick={() => setAsking(calendar.id)} />
               {calendar.trouble ? <Problem>{t(calendar.trouble)}</Problem> : calendar.checked !== null && <Hint>{t("readAt", { time: time(calendar.checked) })}</Hint>}
               {asking === calendar.id && (
-                <Ask text={t("removeCalendarAsk", { title: calendar.name })}>
-                  <Button autoFocus kind="danger" onClick={() => { setAsking(null); keep(api.removeCalendar(calendar.id)); }}>{t("removeCalendar")}</Button>
-                  <Button onClick={() => setAsking(null)}>{t("cancel")}</Button>
+                <Ask danger text={t("removeCalendarAsk", { title: calendar.name })} close={{ name: t("dismiss"), run: () => setAsking(null) }}>
+                  <Button kind="danger" onClick={() => { setAsking(null); keep(api.removeCalendar(calendar.id)); }}>{t("removeCalendar")}</Button>
                 </Ask>
               )}
             </li>
@@ -76,6 +75,7 @@ export function SettingsPanel({ overview, self, colors, t, keep }: { overview: O
           <Hint role="status">{t("version", { version: overview.version })} {selfText(self, t)}</Hint>
           <Button disabled={self.step === "checking" || self.step === "downloading"} onClick={() => void api.checkUpdate()}>{t("check")}</Button>
         </div>
+        <Credit />
       </section>
     </>
   );
