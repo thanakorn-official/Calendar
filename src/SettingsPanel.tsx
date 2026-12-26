@@ -1,8 +1,11 @@
-import { Ask, Button, Choice, Credit, Field, Hint, IconButton, Problem, Switch } from "@noah/ui";
+import { About, Ask, Button, Choice, Field, Hint, IconButton, Problem, Switch } from "@noah/ui";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api, type Overview, type SelfUpdate, type Settings, type Trouble } from "./api";
 import type { T } from "./i18n";
+import licence from "../LICENSE?raw";
+
+const parts = () => import("../THIRD_PARTY_NOTICES.txt?raw").then((file) => file.default);
 
 function selfText(self: SelfUpdate, t: T): string {
   if (self.step === "failed") return t(`self.${self.reason}`);
@@ -75,7 +78,7 @@ export function SettingsPanel({ overview, self, colors, t, keep }: { overview: O
           <Hint role="status">{t("version", { version: overview.version })} {selfText(self, t)}</Hint>
           <Button disabled={self.step === "checking" || self.step === "downloading"} onClick={() => void api.checkUpdate()}>{t("check")}</Button>
         </div>
-        <Credit />
+        <About of="calendar" name="NOAH Calendar" version={overview.version} language={settings.language} licence={licence} parts={parts} />
       </section>
     </>
   );
