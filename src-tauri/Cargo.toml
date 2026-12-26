@@ -12,7 +12,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 chrono = { version = "0.4", features = ["serde"] }
 chrono-tz = "0.10"
-noah-kit = { git = "https://github.com/thanakorn-official/NOAH", rev = "66651e85edfe35d0d28975a71b9110ede91f7873" }
+noah-kit = { git = "https://github.com/thanakorn-official/NOAH", rev = "5ff96742bb171d457273ed4d2bb320b26db34f08" }
 reqwest = { version = "0.13", default-features = false, features = ["gzip", "rustls"] }
 rrule = "0.14"
 serde = { version = "1", features = ["derive"] }

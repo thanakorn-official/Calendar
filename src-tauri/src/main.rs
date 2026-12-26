@@ -15,6 +15,7 @@ use event::{Occurrence, Own};
 use feeds::{Feeds, Trouble, View, Web};
 use noah_kit::badge::{self, Bar, Mood};
 use noah_kit::selfupdate::{self, After, SelfUpdate, State};
+use noah_kit::together::{self, Order};
 use noah_kit::{HIDDEN_ARG, autostart, card, files};
 use serde::Serialize;
 use settings::{Language, Settings};
@@ -280,7 +281,9 @@ fn show_in_tray(app: &AppHandle, now: NaiveDateTime) {
         .map(|(event, _)| event)
         .collect();
     events.sort_by_key(|event| (!event.all_day, event.start));
-    let _ = tray.set_tooltip(Some(remind::today(&events)));
+    let text = remind::today(&events);
+    together::say(&text);
+    let _ = tray.set_tooltip(Some(text));
 }
 
 fn today(now: NaiveDateTime) -> Image<'static> {
@@ -361,9 +364,13 @@ fn tray(app: &AppHandle, language: Language) -> tauri::Result<()> {
 
 fn main() {
     let app = tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            show_window(app)
-        }))
+        .plugin(tauri_plugin_single_instance::init(
+            |app, args, _| match together::order(&args) {
+                Order::Window => show_window(app),
+                Order::Card(icon) => card::toggle(app, icon),
+                Order::Quit => quit(app),
+            },
+        ))
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(SelfUpdate::default())
@@ -400,6 +407,7 @@ fn main() {
                 wake,
             });
             tray(app, language)?;
+            together::follow(app, TRAY, "calendar");
             let handle = app.clone();
             std::thread::spawn(move || watch(&handle, &woken));
             let handle = app.clone();
