@@ -16,7 +16,7 @@ use feeds::{Feeds, Trouble, View, Web};
 use noah_kit::badge::{self, Bar, Mood};
 use noah_kit::selfupdate::{self, After, SelfUpdate, State};
 use noah_kit::together::{self, Order};
-use noah_kit::{HIDDEN_ARG, autostart, card, files};
+use noah_kit::{HIDDEN_ARG, autostart, card, files, window};
 use serde::Serialize;
 use settings::{Language, Settings};
 use std::path::PathBuf;
@@ -305,13 +305,15 @@ fn show_window(app: &AppHandle) {
             Language::Th => "th",
             Language::En => "en-GB",
         };
-        let _ = WebviewWindowBuilder::new(&app, "main", WebviewUrl::default())
-            .title("Calendar")
-            .additional_browser_args(&format!("{BROWSER} --lang={language}"))
-            .inner_size(1040.0, 700.0)
-            .min_inner_size(760.0, 560.0)
-            .center()
-            .build();
+        let _ = window::open(|| {
+            WebviewWindowBuilder::new(&app, "main", WebviewUrl::default())
+                .title("Calendar")
+                .additional_browser_args(&format!("{BROWSER} --lang={language}"))
+                .inner_size(1040.0, 700.0)
+                .min_inner_size(760.0, 560.0)
+                .center()
+                .build()
+        });
     });
 }
 
