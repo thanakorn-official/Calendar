@@ -1,4 +1,4 @@
-import { About, Ask, Button, Choice, Field, Hint, IconButton, Problem, Switch } from "@noah/ui";
+import { About, Ask, Button, Choice, Field, Hint, IconButton, PanelTitle, Problem, Switch } from "@noah/ui";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api, type Overview, type SelfUpdate, type Settings, type Trouble } from "./api";
@@ -55,14 +55,14 @@ function Others({ overview, colors, t, keep }: { overview: Overview; colors: Rea
   );
 }
 
-export function SettingsPanel({ overview, self, colors, t, keep }: { overview: Overview; self: SelfUpdate; colors: ReadonlyMap<string, number>; t: T; keep: (work: Promise<void>) => void }) {
+export function SettingsPanel({ overview, self, colors, t, keep, close }: { overview: Overview; self: SelfUpdate; colors: ReadonlyMap<string, number>; t: T; keep: (work: Promise<void>) => void; close: () => void }) {
   const { settings } = overview;
   const change = (part: Partial<Settings>) => keep(api.saveSettings({ ...settings, ...part }));
   return (
     <>
+      <PanelTitle title={t("settings")} close={{ name: t("closeSettings"), run: close }} />
       <Others overview={overview} colors={colors} t={t} keep={keep} />
       <section>
-        <h2>{t("settings")}</h2>
         <Switch label={t("holidays")} on={settings.holidays} onChange={(holidays) => change({ holidays })} />
         {settings.holidays && overview.holidayTrouble && <Problem>{t(overview.holidayTrouble)}</Problem>}
         {settings.holidays && <Switch label={t("observances")} on={settings.observances} onChange={(observances) => change({ observances })} />}
@@ -78,7 +78,7 @@ export function SettingsPanel({ overview, self, colors, t, keep }: { overview: O
           <Hint role="status">{t("version", { version: overview.version })} {selfText(self, t)}</Hint>
           <Button disabled={self.step === "checking" || self.step === "downloading"} onClick={() => void api.checkUpdate()}>{t("check")}</Button>
         </div>
-        <About of="calendar" name="NOAH Calendar" version={overview.version} language={settings.language} licence={licence} parts={parts} />
+        <About of="calendar" name="Calendar" language={settings.language} licence={licence} parts={parts} />
       </section>
     </>
   );

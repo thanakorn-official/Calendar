@@ -311,6 +311,7 @@ fn show_window(app: &AppHandle) {
                 .additional_browser_args(&format!("{BROWSER} --lang={language}"))
                 .inner_size(1040.0, 700.0)
                 .min_inner_size(760.0, 560.0)
+                .zoom_hotkeys_enabled(true)
                 .center()
                 .build()
         });

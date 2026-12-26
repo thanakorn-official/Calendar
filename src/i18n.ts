@@ -1,7 +1,7 @@
 import type { Language } from "./api";
 
 const th = {
-  previous: "เดือนก่อน", next: "เดือนถัดไป", today: "วันนี้", settings: "ตั้งค่า", more: "อีก {n}", tomorrow: "พรุ่งนี้", free: "วันนี้ไม่มีนัด",
+  previous: "เดือนก่อน", next: "เดือนถัดไป", today: "วันนี้", settings: "ตั้งค่า", closeSettings: "ปิดตั้งค่า", editNamed: "แก้ {title}", deleteNamed: "ลบ {title}", more: "อีก {n}", tomorrow: "พรุ่งนี้", free: "วันนี้ไม่มีนัด",
   empty: "วันนี้ยังไม่มีนัด", emptyDay: "ไม่มีนัด", add: "เพิ่มนัด", wholeDay: "ทั้งวัน", repeats: "นัดซ้ำ", dayOff: "วันหยุด", back: "กลับ",
   newEvent: "นัดใหม่", editEvent: "แก้นัด", title: "ชื่อนัด", titleHint: "เช่น ประชุมทีม หรือ จ่ายค่าบ้าน",
   day: "วันที่", from: "ตั้งแต่", to: "ถึง", begins: "เริ่ม", ends: "จบ",
@@ -27,7 +27,7 @@ const th = {
 } as const;
 export type Key = keyof typeof th;
 const en: Record<Key, string> = {
-  previous: "Previous month", next: "Next month", today: "Today", settings: "Settings", more: "{n} more", tomorrow: "Tomorrow", free: "Nothing today",
+  previous: "Previous month", next: "Next month", today: "Today", settings: "Settings", closeSettings: "Close settings", editNamed: "Edit {title}", deleteNamed: "Delete {title}", more: "{n} more", tomorrow: "Tomorrow", free: "Nothing today",
   empty: "Nothing planned today", emptyDay: "Nothing planned", add: "Add event", wholeDay: "All day", repeats: "Repeats", dayOff: "Public holiday", back: "Back",
   newEvent: "New event", editEvent: "Edit event", title: "Title", titleHint: "Team meeting, or pay the rent",
   day: "Day", from: "From", to: "To", begins: "Starts", ends: "Ends",

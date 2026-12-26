@@ -124,11 +124,11 @@ export function App() {
       </main>
       <Panel edge="side">
         {trouble && <Problem close={{ name: t("dismiss"), run: () => setTrouble(null) }}>{t(trouble)}</Problem>}
-        {side === "settings" ? <SettingsPanel overview={overview} self={self} colors={colors} t={t} keep={keep} />
+        {side === "settings" ? <SettingsPanel overview={overview} self={self} colors={colors} t={t} keep={keep} close={() => setSide("day")} />
           : side === "day" ? (
             <DayPanel key={chosen} day={chosen} today={today} events={map.get(chosen) ?? NONE} known={events.days === days} colors={colors} names={names} language={language} t={t} onAdd={() => add(chosen)}
               onEdit={(id) => void api.own(id).then((own) => { if (own) setSide(edit(own)); })} onRemove={(id, start) => keep(api.remove(id, start))} />
-          ) : <EventForm draft={side} t={t} onChange={setSide} onSave={() => save(side)} onCancel={() => setSide("day")} />}
+          ) : <EventForm draft={side} language={language} t={t} onChange={setSide} onSave={() => save(side)} onCancel={() => setSide("day")} />}
       </Panel>
     </>
   );

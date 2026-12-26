@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Occurrence } from "./api";
 import { addDays, addMonths, byDay, lastDay, say, span, weeks } from "./days";
-import { edit, finish, fresh, missing, move, wholeDay } from "./draft";
+import { edit, finish, fresh, missing, move, readTime, wholeDay } from "./draft";
 
 const event = (start: string, end: string, part: Partial<Occurrence> = {}): Occurrence => ({
   event: "1", feed: null, title: "Talk", note: "", place: "", start: `${start}:00`, end: `${end}:00`, allDay: false, repeats: false, dayOff: false, ...part,
@@ -67,4 +67,14 @@ test("the form says what is missing", () => {
   expect(missing({ ...draft, begins: "" })).toBe("time");
   expect(missing({ ...draft, ends: "08:00" })).toBe("order");
   expect(missing({ ...draft, ends: "08:00", allDay: true })).toBeNull();
+});
+
+test("a time is read the way people write it", () => {
+  expect(["9", "930", "9:30", "09.30", "1430", " 23:59 "].map(readTime)).toEqual(["09:00", "09:30", "09:30", "09:30", "14:30", "23:59"]);
+  expect(["", "24", "9:3", "12:60", "noon"].map(readTime)).toEqual([null, null, null, null, null]);
+});
+
+test("a start typed again after it was wrong gives an hour", () => {
+  const draft = { ...fresh("2026-12-25", "2026-12-01", 8), begins: "" };
+  expect(move(draft, { begins: "14:00" }).ends).toBe("15:00");
 });

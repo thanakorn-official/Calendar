@@ -15,6 +15,12 @@ export const REMIND_DAYS = ["none", "-540", "900"] as const;
 const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 const clock = (total: number) => `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 
+/** A time as people type it: `9`, `930`, `9:30` and `9.30` are all half past nine or nine. */
+export function readTime(text: string): string | null {
+  const [, hour, minute = "00"] = /^\s*(\d{1,2})(?:\s*[:.]?\s*(\d{2}))?\s*$/.exec(text) ?? [];
+  return hour !== undefined && Number(hour) < 24 && Number(minute) < 60 ? `${hour.padStart(2, "0")}:${minute}` : null;
+}
+
 /** The next full hour if it is for today, otherwise nine in the morning. */
 export function fresh(day: Day, today: Day, hour: number): Draft {
   const begins = Math.min(day === today ? hour + 1 : 9, 22) * 60;
@@ -42,7 +48,7 @@ export function move(draft: Draft, part: Partial<Pick<Draft, "from" | "begins">>
     next.to = addDays(part.from, days);
   }
   if (part.begins && draft.from === draft.to) {
-    const length = Math.max(0, minutes(draft.ends) - minutes(draft.begins));
+    const length = draft.begins && draft.ends ? Math.max(0, minutes(draft.ends) - minutes(draft.begins)) : 60;
     next.ends = clock(Math.min(minutes(part.begins) + length, 23 * 60 + 59));
   }
   return next;

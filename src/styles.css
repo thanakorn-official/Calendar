@@ -4,6 +4,16 @@ html, body, #root { height: 100%; }
 #root { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 340px; }
 /* The card beside the tray has no second column. */
 #root:has(> .ui-card) { display: block; }
+/* Enlarged a lot: the day comes from below. */
+@media (max-width: 700px) {
+  #root:not(:has(> .ui-card)) { display: block; overflow-y: auto; }
+  main { height: 372px; padding: 0 12px; }
+  #root > .ui-panel { margin-top: 12px; overflow: visible; }
+  #root .foot { position: static; }
+  #root > .ui-panel { border-radius: var(--round-panel) var(--round-panel) 0 0; }
+  #root > .top { padding: 10px 14px 8px; }
+  .top h1 { font-size: 20px; }
+}
 .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 16px 20px 12px; }
 h1 { flex: 1; font-size: 27px; font-weight: 700; line-height: 1.25; }
 main { min-height: 0; padding: 0 16px 16px 20px; }
@@ -47,10 +57,16 @@ main { min-height: 0; padding: 0 16px 16px 20px; }
 .list p { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .list .note { display: block; max-height: 9.5em; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .list .ui-ask { margin-top: 6px; }
+/* Always in reach, however long the day is. */
+.foot { position: sticky; bottom: -22px; margin: 0 -22px -22px; padding: 12px 22px 22px; background: var(--panel); }
 .tools { display: flex; gap: 2px; margin-left: -4px; }
 
 form, #root > .ui-panel section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 form h2, section h2 { font-size: 18px; font-weight: 700; }
+@media (forced-colors: active) {
+  .day[aria-selected="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
+  .day[aria-current] .number { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
 /* The card beside the tray */
 .free { color: var(--ink-2); }
 [data-off] b { color: var(--danger); }
@@ -60,7 +76,7 @@ section + section { border-top: 1px solid var(--line); padding-top: 18px; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .pair .ui-field { min-width: 0; }
 .pair .ui-field input { min-width: 0; }
-.ui-field input[type="date"], .ui-field input[type="time"] { padding-inline: 9px 6px; font-variant-numeric: tabular-nums; }
+.ui-field input[type="date"] { padding-inline: 9px 6px; font-variant-numeric: tabular-nums; }
 .pick { display: grid; gap: 4px; min-width: 0; }
 .pick label { font-size: 14px; font-weight: 500; }
 .pick span { position: relative; display: grid; }
