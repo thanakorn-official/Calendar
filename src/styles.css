@@ -1,27 +1,11 @@
-/* What only the calendar has; everything shared comes from @noah/ui. The days lie flat like paving, and today
-   is the one stone that stands on them. */
+/* What only the calendar has; everything shared comes from @noah/ui. The month is one paved slab, and today is the one
+   stone that stands on it. */
 html, body, #root { height: 100%; }
-#root { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 340px; }
-/* The card beside the tray has no second column. */
-#root:has(> .ui-card) { display: block; }
-/* Enlarged a lot: the day comes from below. */
-@media (max-width: 700px) {
-  #root:not(:has(> .ui-card)) { display: block; overflow-y: auto; }
-  main { height: 372px; padding: 0 12px; }
-  #root > .ui-panel { margin-top: 12px; overflow: visible; }
-  #root .foot { position: static; }
-  #root > .ui-panel { border-radius: var(--round-panel) var(--round-panel) 0 0; }
-  #root > .top { padding: 10px 14px 8px; }
-  .top h1 { font-size: 20px; }
-}
-.top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 16px 20px 12px; }
-h1 { flex: 1; font-size: 27px; font-weight: 700; line-height: 1.25; }
-main { min-height: 0; padding: 0 16px 16px 20px; }
-#root > .ui-panel { grid-template-columns: minmax(0, 1fr); padding: 22px; gap: 18px; }
+.ui-main > .ui-problem { margin: var(--s-4) var(--s-4) 0; }
 
-/* Colours of the calendars, in the order they were added. */
-[data-color] { --color: var(--stone-dark); }
-[data-color="own"] { --color: var(--ink-2); }
+/* The user's own events are blue, days off red, and other calendars get their colours in the order they were added. */
+[data-color] { --color: var(--ink-3); }
+[data-color="own"] { --color: var(--accent); }
 [data-color="off"] { --color: var(--danger); }
 [data-color="0"] { --color: light-dark(#1f7a76, #64c3bd); }
 [data-color="1"] { --color: light-dark(#a86512, #e0a95a); }
@@ -29,61 +13,77 @@ main { min-height: 0; padding: 0 16px 16px 20px; }
 [data-color="3"] { --color: light-dark(#4b7a26, #9dcb74); }
 [data-color="4"] { --color: light-dark(#a8406b, #ec9bbb); }
 
-.month { height: 100%; display: grid; grid-template-rows: 24px repeat(6, minmax(0, 1fr)); gap: 4px; }
-.names, .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.names span { font-size: 14px; font-weight: 500; color: var(--ink-2); padding-left: 9px; }
-.day { display: flex; flex-direction: column; min-width: 0; padding: 5px 5px 0; border: 0; border-radius: 8px; background: var(--panel); text-align: left; overflow: hidden; cursor: pointer; }
+.month { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s-1); min-height: 0; }
+.names, .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; }
+.names span { padding-left: 11px; font-size: var(--t-sm); color: var(--ink-2); }
+.weeks { display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 1px; min-height: 0; overflow: hidden; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-card); }
+.day { display: flex; flex-direction: column; min-width: 0; padding: 5px 5px 0; border: 0; background: var(--raised); text-align: left; overflow: hidden; cursor: pointer; transition: background var(--quick); }
+.day[data-outside] { background: var(--surface); }
 .day:hover { background: var(--hover); }
-.day[data-outside] { background: none; }
-.day[data-outside] > * { opacity: 0.55; }
-.day[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
-.day:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.number { flex: none; align-self: start; min-width: 25px; height: 26px; padding: 0 4px; font-size: 15px; font-weight: 600; line-height: 26px; text-align: center; font-variant-numeric: tabular-nums; }
+.day[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.day:focus-visible { outline: 2px solid var(--accent); outline-offset: -5px; }
+.number { flex: none; align-self: start; min-width: 26px; height: 26px; padding: 0 5px; font-size: var(--t-md); font-weight: 600; line-height: 26px; text-align: center; font-variant-numeric: tabular-nums; }
 .day[data-off] .number { color: var(--danger); }
-.day[aria-current] .number { min-width: 27px; border-radius: 14px 14px 4px 4px; background: var(--accent); color: var(--accent-ink); }
-.event, .more { flex: none; height: 20px; margin-top: 2px; font-size: 13px; line-height: 20px; overflow: hidden; white-space: nowrap; }
-.event { padding: 0 5px 0 7px; border-radius: 4px; background: color-mix(in oklab, var(--color) 15%, transparent); box-shadow: inset 3px 0 0 var(--color); text-overflow: ellipsis; }
-.event[data-color="holiday"] { background: none; box-shadow: none; padding-left: 5px; color: var(--ink-2); }
-.event b { font-weight: 600; margin-right: 5px; font-variant-numeric: tabular-nums; }
+.day[data-outside] .number { font-weight: 400; color: var(--ink-3); }
+.day[aria-current] .number { border-radius: 13px 13px 4px 4px; font-weight: 700; background: var(--accent); color: var(--accent-ink); }
+.event, .more { flex: none; height: 20px; margin-top: 2px; font-size: var(--t-xs); line-height: 20px; overflow: hidden; white-space: nowrap; }
+.event { position: relative; padding: 0 2px 0 15px; border-radius: 5px; text-overflow: ellipsis; }
+.event::before { content: ""; position: absolute; left: 5px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--color); }
+.event[data-whole] { padding-inline: 6px; background: color-mix(in oklab, var(--color) 16%, transparent); }
+.event[data-whole]::before { content: none; }
+.event[data-color="holiday"] { background: none; color: var(--ink-2); }
+.event b { margin-right: 5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.day[data-outside] .event { opacity: 0.7; }
 /* In a small window the title says more than the time. */
 @media (max-width: 1240px) { .event b { display: none; } }
-.more { padding-left: 7px; color: var(--ink-2); }
-
-.date h2 { font-size: 22px; font-weight: 700; line-height: 1.3; }
-.date p { color: var(--ink-2); }
-.list { display: grid; gap: 18px; }
-.list li { display: grid; gap: 2px; padding-left: 13px; box-shadow: inset 4px 0 0 var(--color); }
-.list h3 { font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
-.list p { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.list .note { display: block; max-height: 9.5em; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
-.list .ui-ask { margin-top: 6px; }
-/* Always in reach, however long the day is. */
-.foot { position: sticky; bottom: -22px; margin: 0 -22px -22px; padding: 12px 22px 22px; background: var(--panel); }
-.tools { display: flex; gap: 2px; margin-left: -4px; }
-
-form, #root > .ui-panel section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-form h2, section h2 { font-size: 18px; font-weight: 700; }
-@media (forced-colors: active) {
-  .day[aria-selected="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
-  .day[aria-current] .number { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+.more { padding-left: 6px; color: var(--ink-2); }
+.dots { display: flex; justify-content: center; gap: 3px; margin-top: 3px; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--color); }
+@media (max-width: 700px) {
+  .month { height: 368px; }
+  .names span { padding: 0; text-align: center; }
+  .day { padding-inline: 0; }
+  .number { align-self: center; }
 }
+
+.occasion { position: relative; display: grid; gap: 2px; padding-left: 36px; }
+.occasion::before { content: ""; position: absolute; left: var(--s-4); top: 18px; width: 10px; height: 10px; border-radius: 3px; background: var(--color); }
+.occasion h3 { font-size: var(--t-md); font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.occasion p { display: flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.occasion p svg { flex: none; }
+.occasion .note { display: block; max-height: 9.5em; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.occasion > :is(.ui-actions, .ui-ask) { margin-top: var(--s-2); }
+.next { padding: 0; }
+.next button { position: relative; display: grid; width: 100%; padding: var(--s-2) var(--s-4) var(--s-2) 36px; border: 0; background: none; text-align: left; cursor: pointer; transition: background var(--quick); }
+.next:first-child button { border-radius: 13px 13px 0 0; }
+.next:last-child button { border-radius: 0 0 13px 13px; }
+.next:only-child button { border-radius: 13px; }
+.next button:hover { background: var(--hover); }
+.next button::before { content: ""; position: absolute; left: var(--s-4); top: 15px; width: 10px; height: 10px; border-radius: 3px; background: var(--color); }
+.next span { font-weight: 500; line-height: 1.45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.next small { font-size: var(--t-sm); color: var(--ink-2); }
+
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-3); }
+.pair .ui-field, .pair .ui-field input { min-width: 0; }
+.ui-field input[type="date"] { padding-inline: 9px 6px; font-variant-numeric: tabular-nums; }
+
+/* Saving stays in reach, however long the form is. */
+.foot { position: sticky; bottom: 0; margin: 0 calc(var(--s-4) * -1); padding: var(--s-3) var(--s-4); background: var(--surface); border-top: 1px solid var(--line); }
+.ui-page:has(.foot) { padding-bottom: 0; }
+/* What the keyboard reaches rolls clear of it. */
+:is(.ui-main, .ui-frame):has(.foot) { scroll-padding-bottom: 80px; }
+
+.feed { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-2); padding-left: 38px; }
+.feed::before { content: ""; position: absolute; left: var(--s-4); top: 22px; width: 12px; height: 12px; border-radius: 4px; background: var(--color); }
+.feed > :is(.ui-problem, .ui-ask) { grid-column: 1 / -1; }
+
 /* The card beside the tray */
 .free { color: var(--ink-2); }
-[data-off] b { color: var(--danger); }
+.ui-rows [data-off] b { color: var(--danger); }
 
-section > header { display: flex; align-items: center; justify-content: space-between; min-height: 38px; }
-section + section { border-top: 1px solid var(--line); padding-top: 18px; }
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.pair .ui-field { min-width: 0; }
-.pair .ui-field input { min-width: 0; }
-.ui-field input[type="date"] { padding-inline: 9px 6px; font-variant-numeric: tabular-nums; }
-.pick { display: grid; gap: 4px; min-width: 0; }
-.pick label { font-size: 14px; font-weight: 500; }
-.pick span { position: relative; display: grid; }
-.pick select { appearance: none; width: 100%; min-height: 38px; padding: 5px 30px 5px 11px; background: var(--field); border: 1px solid var(--stone-dark); border-radius: var(--round); text-overflow: ellipsis; }
-.pick svg { position: absolute; right: 10px; top: 11px; pointer-events: none; color: var(--ink-2); }
-textarea { width: 100%; resize: vertical; padding: 8px 11px; background: var(--field); border: 1px solid var(--stone-dark); border-radius: var(--round); user-select: text; }
-.calendars { display: grid; gap: 12px; }
-.calendars li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 6px; padding-left: 12px; box-shadow: inset 4px 0 0 var(--color); }
-.calendars :is(.ui-hint, .ui-problem, .ui-ask) { grid-column: 1 / -1; }
-.version { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+@media (forced-colors: active) {
+  .day { border: 1px solid CanvasText; }
+  .day[aria-selected="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
+  .day[aria-current] .number { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .dots i, .event::before, .occasion::before, .next button::before, .feed::before { forced-color-adjust: none; }
+}

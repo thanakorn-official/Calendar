@@ -50,6 +50,12 @@ export function byDay(events: readonly Occurrence[], days: readonly Day[]): Map<
   return map;
 }
 
+/** What begins after `day`, the soonest first. Days that are only good to know wait until they are here. */
+export function coming(events: readonly Occurrence[], day: Day, count: number): Occurrence[] {
+  return events.filter((event) => event.start.slice(0, 10) > day && (event.feed !== "holidays" || event.dayOff))
+    .sort((a, b) => a.start.localeCompare(b.start)).slice(0, count);
+}
+
 const locale = (language: Language) => (language === "th" ? "th-TH" : "en-GB");
 const forms = new Map<string, Intl.DateTimeFormat>();
 /** Thai dates come with the Buddhist year by themselves. */

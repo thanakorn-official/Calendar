@@ -2,7 +2,7 @@
 import { Card } from "@noah/ui";
 import { useCallback, useEffect, useState } from "react";
 import { api, onChanged, type Occurrence, type Settings } from "./api";
-import { addDays, dayOf, say, type Day } from "./days";
+import { addDays, coming, dayOf, say, type Day } from "./days";
 import { translator } from "./i18n";
 
 /** As far ahead as it looks, and how many later events it names. */
@@ -30,9 +30,7 @@ export function TrayCard() {
   const t = translator(language);
   const tomorrow = addDays(today, 1);
   const now = events.filter((event) => event.start < tomorrow);
-  // Days that are only good to know wait until they are here.
-  const later = events.filter((event) => event.start >= tomorrow && (event.feed !== "holidays" || event.dayOff))
-    .sort((a, b) => a.start.localeCompare(b.start)).slice(0, LATER);
+  const later = coming(events, today, LATER);
   const day = (event: Occurrence) => event.start.slice(0, 10);
   const row = (event: Occurrence, on: string | null) => (
     <li key={`${event.feed}-${event.event}-${event.start}`} data-off={event.dayOff ? "" : undefined}>

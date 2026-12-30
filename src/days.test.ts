@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Occurrence } from "./api";
-import { addDays, addMonths, byDay, lastDay, say, span, weeks } from "./days";
+import { addDays, addMonths, byDay, coming, lastDay, say, span, weeks } from "./days";
 import { edit, finish, fresh, missing, move, readTime, wholeDay } from "./draft";
 
 const event = (start: string, end: string, part: Partial<Occurrence> = {}): Occurrence => ({
@@ -77,4 +77,14 @@ test("a time is read the way people write it", () => {
 test("a start typed again after it was wrong gives an hour", () => {
   const draft = { ...fresh("2026-12-25", "2026-12-01", 8), begins: "" };
   expect(move(draft, { begins: "14:00" }).ends).toBe("15:00");
+});
+
+test("what comes next leaves out today and the days that are only good to know", () => {
+  const at = (title: string, start: string, part: Partial<Occurrence> = {}) => event(start, start, { title, ...part });
+  const all = [
+    at("late", "2026-12-28T09:00"), at("now", "2026-12-25T18:00"), at("soon", "2026-12-26T08:00"),
+    at("valentine", "2026-12-26T00:00", { feed: "holidays" }), at("off", "2026-12-31T00:00", { feed: "holidays", dayOff: true }),
+  ];
+  expect(coming(all, "2026-12-25", 3).map(({ title }) => title)).toEqual(["soon", "late", "off"]);
+  expect(coming(all, "2026-12-25", 1)).toHaveLength(1);
 });

@@ -1,20 +1,20 @@
-/** The month on the left, the chosen day on the right. The panel also holds the form and the settings. */
-import { Button, IconButton, Mark, Panel, Problem } from "@noah/ui";
+/** The month on one sheet, the chosen day or the form beside it. The settings take the place of both. */
+import { Button, Frame, IconButton, Page, Problem, type SelfUpdate } from "@noah/ui";
 import { ChevronLeft, ChevronRight, Settings2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, onChanged, onSelfUpdate, type Occurrence, type Overview, type SelfUpdate, type Trouble } from "./api";
-import { DayPanel, EventForm } from "./DayPanel";
-import { addDays, addMonths, byDay, dayOf, say, weeks, type Day } from "./days";
+import { api, onChanged, onSelfUpdate, type Occurrence, type Overview, type Trouble } from "./api";
+import { DayPage } from "./DayPage";
+import { addDays, addMonths, byDay, coming, dayOf, say, weeks, type Day } from "./days";
 import { edit, finish, fresh, type Draft } from "./draft";
+import { EventForm } from "./EventForm";
 import { translator } from "./i18n";
 import { Month } from "./Month";
-import { SettingsPanel } from "./SettingsPanel";
+import { SettingsPage } from "./SettingsPage";
 
-/** The heights of a line in a day and of what is above the first, in the style sheet too. */
-const LINE = 22;
-const ABOVE = 34;
 const NONE: readonly Occurrence[] = [];
 const UNKNOWN = { days: [] as readonly Day[], found: NONE };
+/** How many of the next events today's page names. */
+const NEXT = 3;
 
 /** Today, also after midnight. */
 function useToday(): Day {
@@ -34,9 +34,9 @@ export function App() {
   const [self, setSelf] = useState<SelfUpdate>({ step: "idle" });
   const [events, setEvents] = useState(UNKNOWN);
   const [chosen, setChosen] = useState(today);
-  const [side, setSide] = useState<"day" | "settings" | Draft>("day");
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [setting, setSetting] = useState(false);
   const [trouble, setTrouble] = useState<Trouble | null>(null);
-  const [room, setRoom] = useState(3);
   const language = overview?.settings.language ?? "th";
   const mondayFirst = overview?.settings.mondayFirst ?? false;
   const t = useMemo(() => translator(language), [language]);
@@ -66,70 +66,65 @@ export function App() {
   }, []);
   useEffect(() => { document.documentElement.lang = language; }, [language]);
 
-  const main = useRef<HTMLElement>(null);
-  const ready = overview !== null;
-  useEffect(() => {
-    if (!main.current) return;
-    const watch = new ResizeObserver(([entry]) => {
-      const height = entry ? (entry.contentRect.height - 28) / 6 : 0;
-      setRoom(Math.max(1, Math.floor((height - ABOVE) / LINE)));
-    });
-    watch.observe(main.current);
-    return () => watch.disconnect();
-  }, [ready]);
-
   const map = useMemo(() => byDay(events.found, days), [events, days]);
   const calendars = overview?.calendars;
   const colors = useMemo(() => new Map(calendars?.map((calendar, at) => [calendar.id, at % 5] as const)), [calendars]);
   const names = useMemo(() => new Map(calendars?.map((calendar) => [calendar.id, calendar.name] as const)), [calendars]);
 
-  const add = useCallback((day: Day) => setSide(fresh(day, dayOf(new Date()), new Date().getHours())), []);
+  const add = useCallback((day: Day) => setDraft(fresh(day, dayOf(new Date()), new Date().getHours())), []);
   const choose = useCallback((day: Day, open: boolean) => {
     setChosen(day);
     // A form that was begun stays open while the user looks something up in the month.
-    if (open) add(day); else setSide((now) => (typeof now === "object" && now.title ? now : "day"));
+    if (open) add(day); else setDraft((now) => (now?.title ? now : null));
   }, [add]);
   const keep = useCallback((work: Promise<void>) => { void work.then(() => setTrouble(null), (why: Trouble) => setTrouble(why)).finally(load); }, [load]);
 
+  const writing = draft !== null;
   useEffect(() => {
+    if (setting) return;
     const down = (event: KeyboardEvent) => {
-      if (event.key === "Escape") return setSide("day");
-      if (event.ctrlKey && event.key === "n") { event.preventDefault(); add(chosen); }
+      if (event.ctrlKey && event.key === "n") { event.preventDefault(); if (!writing) add(chosen); }
       const typing = event.target instanceof HTMLElement && event.target.closest("input, textarea, select");
       if (!typing && !event.ctrlKey && !event.altKey && event.code === "KeyT") setChosen(dayOf(new Date()));
     };
     window.addEventListener("keydown", down);
     return () => window.removeEventListener("keydown", down);
-  }, [add, chosen]);
+  }, [add, chosen, setting, writing]);
 
   if (!overview) return null;
-  const save = (draft: Draft) => {
-    const event = finish(draft);
-    void api.save(event).then(() => { setTrouble(null); setSide("day"); setChosen(event.start.slice(0, 10)); }, (why: Trouble) => setTrouble(why)).finally(load);
+  const save = (done: Draft) => {
+    const event = finish(done);
+    void api.save(event).then(() => { setTrouble(null); setDraft(null); setChosen(event.start.slice(0, 10)); }, (why: Trouble) => setTrouble(why)).finally(load);
+  };
+  const known = events.days === days;
+  const wrong = trouble && <Problem close={{ name: t("dismiss"), run: () => setTrouble(null) }}>{t(trouble)}</Problem>;
+  const beside = {
+    label: draft ? t(draft.id ? "editEvent" : "newEvent") : say(chosen, language, { day: "numeric", month: "long" }),
+    about: draft ? "form" : null,
+    content: <>
+      {wrong}
+      {draft ? <EventForm draft={draft} language={language} t={t} onChange={setDraft} onSave={() => save(draft)} onClose={() => setDraft(null)} /> : (
+        <DayPage key={chosen} day={chosen} today={today} events={map.get(chosen) ?? NONE} next={known && chosen === today ? coming(events.found, today, NEXT) : NONE} known={known}
+          colors={colors} names={names} language={language} t={t} onAdd={() => add(chosen)} onChoose={(day) => choose(day, false)}
+          onEdit={(id) => void api.own(id).then((own) => { if (own) setDraft(edit(own)); })} onRemove={(id, start) => keep(api.remove(id, start))} />
+      )}
+    </>,
   };
 
   return (
-    <>
-      <header className="top">
-        <Mark of="calendar" size={46} />
-        <h1 aria-live="polite">{say(`${month}-01`, language, { month: "long", year: "numeric" })}</h1>
-        {(self.step === "available" || self.step === "ready") && <Button kind="primary" onClick={() => void api.installUpdate()}>{t("update", { version: self.version })}</Button>}
-        <Button disabled={chosen === today} onClick={() => choose(today, false)}>{t("today")}</Button>
-        <IconButton icon={ChevronLeft} name={t("previous")} onClick={() => choose(addMonths(chosen, -1), false)} />
-        <IconButton icon={ChevronRight} name={t("next")} onClick={() => choose(addMonths(chosen, 1), false)} />
-        <IconButton icon={Settings2} name={t("settings")} aria-pressed={side === "settings"} onClick={() => setSide(side === "settings" ? "day" : "settings")} />
-      </header>
-      <main ref={main}>
-        <Month days={days} chosen={chosen} today={today} events={map} room={room} colors={colors} mondayFirst={mondayFirst} language={language} t={t} onChoose={choose} />
-      </main>
-      <Panel edge="side">
-        {trouble && <Problem close={{ name: t("dismiss"), run: () => setTrouble(null) }}>{t(trouble)}</Problem>}
-        {side === "settings" ? <SettingsPanel overview={overview} self={self} colors={colors} t={t} keep={keep} close={() => setSide("day")} />
-          : side === "day" ? (
-            <DayPanel key={chosen} day={chosen} today={today} events={map.get(chosen) ?? NONE} known={events.days === days} colors={colors} names={names} language={language} t={t} onAdd={() => add(chosen)}
-              onEdit={(id) => void api.own(id).then((own) => { if (own) setSide(edit(own)); })} onRemove={(id, start) => keep(api.remove(id, start))} />
-          ) : <EventForm draft={side} language={language} t={t} onChange={setSide} onSave={() => save(side)} onCancel={() => setSide("day")} />}
-      </Panel>
-    </>
+    <Frame of="calendar" name="Calendar" at={setting ? "settings" : "month"} {...(setting ? {} : { beside })} top={<>
+      {(self.step === "available" || self.step === "ready") && <Button kind="primary" onClick={() => void api.installUpdate()}>{t("update", { version: self.version })}</Button>}
+      <IconButton icon={Settings2} name={t("settings")} aria-pressed={setting} onClick={() => setSetting(!setting)} />
+    </>}>
+      {setting ? <>{wrong}<SettingsPage overview={overview} self={self} colors={colors} t={t} keep={keep} close={() => setSetting(false)} /></> : (
+        <Page fill title={say(`${month}-01`, language, { month: "long", year: "numeric" })} actions={<>
+          <Button disabled={chosen === today} title={t("todayKey")} onClick={() => choose(today, false)}>{t("today")}</Button>
+          <IconButton icon={ChevronLeft} name={t("previous")} onClick={() => choose(addMonths(chosen, -1), false)} />
+          <IconButton icon={ChevronRight} name={t("next")} onClick={() => choose(addMonths(chosen, 1), false)} />
+        </>}>
+          <Month days={days} chosen={chosen} today={today} events={map} colors={colors} mondayFirst={mondayFirst} language={language} t={t} onChoose={choose} />
+        </Page>
+      )}
+    </Frame>
   );
 }

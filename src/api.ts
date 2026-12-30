@@ -1,3 +1,4 @@
+import type { SelfUpdate } from "@noah/ui";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
@@ -29,11 +30,6 @@ export interface Settings {
 export type Trouble = "address" | "offline" | "refused" | "noCalendar" | "disk";
 export interface Calendar { id: string; name: string; on: boolean; checked: number | null; trouble: Trouble | null }
 export interface Overview { settings: Settings; calendars: Calendar[]; holidayTrouble: Trouble | null; startWithWindows: boolean; version: string }
-export type SelfUpdate =
-  | { step: "idle" | "checking" | "upToDate" }
-  | { step: "available" | "ready"; version: string; notes: string }
-  | { step: "downloading"; version: string; percent: number }
-  | { step: "failed"; reason: "offline" | "signature" | "install" };
 
 export const api = {
   overview: () => invoke<Overview>("overview"),

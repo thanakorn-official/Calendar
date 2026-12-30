@@ -25,7 +25,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, RunEvent, WindowEvent};
 use tauri_plugin_notification::NotificationExt;
 
 /// Windows starts the program under this name. Only what people see lost its "NOAH", so that copies from
@@ -291,30 +291,16 @@ fn today(now: NaiveDateTime) -> Image<'static> {
 }
 
 fn show_window(app: &AppHandle) {
-    let app = app.clone();
-    // Not on the thread that handles events: making a webview there would wait for itself.
-    tauri::async_runtime::spawn(async move {
-        if let Some(window) = app.get_webview_window("main") {
-            let _ = window.unminimize();
-            let _ = window.show();
-            let _ = window.set_focus();
-            return;
-        }
-        // The fields for days and times are written the way this language does it.
-        let language = match app.state::<App>().settings().language {
-            Language::Th => "th",
-            Language::En => "en-GB",
-        };
-        let _ = window::open(|| {
-            WebviewWindowBuilder::new(&app, "main", WebviewUrl::default())
-                .title("Calendar")
-                .additional_browser_args(&format!("{BROWSER} --lang={language}"))
-                .inner_size(1040.0, 700.0)
-                .min_inner_size(760.0, 560.0)
-                .zoom_hotkeys_enabled(true)
-                .center()
-                .build()
-        });
+    // The fields for days and times are written the way this language does it.
+    let language = match app.state::<App>().settings().language {
+        Language::Th => "th",
+        Language::En => "en-GB",
+    };
+    window::show(app, None, move |window| {
+        (window.title("Calendar"))
+            .additional_browser_args(&format!("{BROWSER} --lang={language}"))
+            .inner_size(1040.0, 700.0)
+            .min_inner_size(380.0, 520.0)
     });
 }
 
@@ -431,6 +417,7 @@ fn main() {
             if card::on_window_event(window, event) {
                 return;
             }
+            window::on_window_event(window, event, || None);
             if let WindowEvent::Destroyed = event {
                 let app = window.app_handle();
                 let settings = app.state::<App>().settings();
