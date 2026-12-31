@@ -274,6 +274,8 @@ impl Feeds {
                     if !one.day_off && !settings.observances {
                         continue;
                     }
+                    // Google writes New Year's Day with the wrong vowel, in a way that no Thai word is written.
+                    one.title = one.title.replace("ขื้น", "ขึ้น");
                 }
                 one.feed = Some(id.clone());
                 found.push(one);
@@ -389,5 +391,16 @@ mod tests {
         settings.holidays = false;
         assert_eq!(december(&feeds, &settings), []);
         assert_eq!(feeds.view(), []);
+    }
+
+    #[test]
+    fn new_years_day_is_spelled_right() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut feeds = Feeds::load(dir.path());
+        let text = "BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:1\nDTSTART;VALUE=DATE:20261231\nSUMMARY:วันก่อนวันขื้นปีใหม่\n\
+            DESCRIPTION:วันหยุดนักขัตฤกษ์\nEND:VEVENT\nEND:VCALENDAR\n";
+        feeds.take(HOLIDAYS, Ok(text.into()), 1).unwrap();
+        let right = ("วันก่อนวันขึ้นปีใหม่".into(), true);
+        assert_eq!(december(&feeds, &Settings::default()), [right]);
     }
 }
