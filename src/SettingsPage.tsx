@@ -1,5 +1,6 @@
 import { Actions, Ask, Box, Button, clock, Field, Form, IconButton, Problem, Section, Select, Settings, Switch, type SelfUpdate } from "@noah/ui";
-import { RefreshCw, Trash2 } from "lucide-react";
+import { RefreshCw, Trash2 } from "@noah/ui/signs";
+import { calendar } from "@noah/ui/statues/calendar";
 import { useState } from "react";
 import { api, type Calendar, type Overview, type Settings as Set, type Trouble } from "./api";
 import type { T } from "./i18n";
@@ -54,7 +55,7 @@ export function SettingsPage({ overview, self, colors, t, keep, close }: { overv
   const { settings } = overview;
   const change = (part: Partial<Set>) => keep(api.saveSettings({ ...settings, ...part }));
   return (
-    <Settings of="calendar" name="Calendar" version={overview.version} language={settings.language} onLanguage={(language) => change({ language })}
+    <Settings of={calendar} name="Calendar" version={overview.version} language={settings.language} onLanguage={(language) => change({ language })}
       start={{ on: overview.startWithWindows, onChange: (on) => keep(api.setStartWithWindows(on)) }}
       work={<Switch label={t("keepRunning")} hint={t("keepHint")} on={settings.keepRunning} onChange={(keepRunning) => change({ keepRunning })} />}
       update={self} auto={settings.autoUpdate} onAuto={(autoUpdate) => change({ autoUpdate })} onCheck={() => void api.checkUpdate()} onInstall={() => void api.installUpdate()}

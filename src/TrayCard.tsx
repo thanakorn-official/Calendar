@@ -1,5 +1,6 @@
 /** The card beside the tray: today, and what comes next. */
 import { Card } from "@noah/ui";
+import { calendar } from "@noah/ui/statues/calendar";
 import { useCallback, useEffect, useState } from "react";
 import { api, onChanged, type Occurrence, type Settings } from "./api";
 import { addDays, coming, dayOf, say, type Day } from "./days";
@@ -39,7 +40,7 @@ export function TrayCard() {
     </li>
   );
   return (
-    <Card of="calendar" title={say(today, language, { day: "numeric", month: "long" })} text={say(today, language, { weekday: "long" })} onFit={api.fitCard} onClose={api.closeCard}>
+    <Card of={calendar} title={say(today, language, { day: "numeric", month: "long" })} text={say(today, language, { weekday: "long" })} onFit={api.fitCard} onClose={api.closeCard}>
       <ul className="ui-rows">
         {now.length === 0 && <li className="free">{t("free")}</li>}
         {now.map((event) => row(event, null))}

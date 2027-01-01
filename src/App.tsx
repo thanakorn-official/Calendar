@@ -1,6 +1,7 @@
 /** The month on one sheet, the chosen day or the form beside it. The settings take the place of both. */
 import { Button, Frame, IconButton, Page, Problem, type SelfUpdate } from "@noah/ui";
-import { ChevronLeft, ChevronRight, Settings2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Settings2 } from "@noah/ui/signs";
+import { calendar } from "@noah/ui/statues/calendar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, onChanged, onSelfUpdate, type Occurrence, type Overview, type Trouble } from "./api";
 import { DayPage } from "./DayPage";
@@ -68,8 +69,8 @@ export function App() {
 
   const map = useMemo(() => byDay(events.found, days), [events, days]);
   const calendars = overview?.calendars;
-  const colors = useMemo(() => new Map(calendars?.map((calendar, at) => [calendar.id, at % 5] as const)), [calendars]);
-  const names = useMemo(() => new Map(calendars?.map((calendar) => [calendar.id, calendar.name] as const)), [calendars]);
+  const colors = useMemo(() => new Map(calendars?.map(({ id }, at) => [id, at % 5] as const)), [calendars]);
+  const names = useMemo(() => new Map(calendars?.map(({ id, name }) => [id, name] as const)), [calendars]);
 
   const add = useCallback((day: Day) => setDraft(fresh(day, dayOf(new Date()), new Date().getHours())), []);
   const choose = useCallback((day: Day, open: boolean) => {
@@ -112,7 +113,7 @@ export function App() {
   };
 
   return (
-    <Frame of="calendar" name="Calendar" at={setting ? "settings" : "month"} {...(setting ? {} : { beside })} top={<>
+    <Frame of={calendar} name="Calendar" at={setting ? "settings" : "month"} {...(setting ? {} : { beside })} top={<>
       {(self.step === "available" || self.step === "ready") && <Button kind="primary" onClick={() => void api.installUpdate()}>{t("update", { version: self.version })}</Button>}
       <IconButton icon={Settings2} name={t("settings")} aria-pressed={setting} onClick={() => setSetting(!setting)} />
     </>}>

@@ -1,6 +1,7 @@
 /** What is on the chosen day, and after today what comes next. */
 import { Actions, Ask, Box, Button, Empty, Moai, Page, Section, useEscape } from "@noah/ui";
-import { MapPin, Pencil, Plus, Repeat as Again, Trash2 } from "lucide-react";
+import { MapPin, Pencil, Plus, Repeat as Again, Trash2 } from "@noah/ui/signs";
+import { calendar } from "@noah/ui/statues/calendar";
 import { useState } from "react";
 import type { Language, Occurrence } from "./api";
 import { say, span, type Day } from "./days";
@@ -44,7 +45,7 @@ export function DayPage({ day, today, events, next, known, colors, names, langua
   return (
     <Page title={say(day, language, { weekday: "long" })} lead={say(day, language, { day: "numeric", month: "long", year: "numeric" })}
       actions={<Button kind="primary" icon={Plus} title={t("addKey")} onClick={onAdd}>{t("add")}</Button>}>
-      {known && events.length === 0 && <Empty picture={<Moai of="calendar" size={88} />} text={t(day === today ? "empty" : "emptyDay")} />}
+      {known && events.length === 0 && <Empty picture={<Moai of={calendar} size={132} />} text={t(day === today ? "empty" : "emptyDay")} />}
       {events.length > 0 && <Box label={t("on")}>{events.map(row)}</Box>}
       {next.length > 0 && (
         <Section title={t("coming")}>

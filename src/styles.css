@@ -1,11 +1,11 @@
-/* What only the calendar has; everything shared comes from @noah/ui. The month is one paved slab, and today is the one
-   stone that stands on it. */
+/* What only the calendar has; everything shared comes from @noah/ui. The month is paved with a slab
+   for each day, and today is the one in ink. */
 html, body, #root { height: 100%; }
 .ui-main > .ui-problem { margin: var(--s-4) var(--s-4) 0; }
 
 /* The user's own events are blue, days off red, and other calendars get their colours in the order they were added. */
 [data-color] { --color: var(--ink-3); }
-[data-color="own"] { --color: var(--accent); }
+[data-color="own"] { --color: light-dark(#2459e6, #8fb0ff); }
 [data-color="off"] { --color: var(--danger); }
 [data-color="0"] { --color: light-dark(#1f7a76, #64c3bd); }
 [data-color="1"] { --color: light-dark(#a86512, #e0a95a); }
@@ -14,18 +14,18 @@ html, body, #root { height: 100%; }
 [data-color="4"] { --color: light-dark(#a8406b, #ec9bbb); }
 
 .month { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s-1); min-height: 0; }
-.names, .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; }
+.names, .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 .names span { padding-left: 11px; font-size: var(--t-sm); color: var(--ink-2); }
-.weeks { display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 1px; min-height: 0; overflow: hidden; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-card); }
-.day { display: flex; flex-direction: column; min-width: 0; padding: 5px 5px 0; border: 0; background: var(--raised); text-align: left; overflow: hidden; cursor: pointer; transition: background var(--quick); }
-.day[data-outside] { background: var(--surface); }
-.day:hover { background: var(--hover); }
-.day[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.weeks { display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 3px; min-height: 0; }
+.day { display: flex; flex-direction: column; min-width: 0; padding: 5px 5px 0; border: 0; border-radius: 8px; background: var(--raised); text-align: left; overflow: hidden; cursor: pointer; transition: background var(--quick); }
+.day[data-outside] { background: none; }
+.day:hover { background: var(--accent-soft); }
+.day[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
 .day:focus-visible { outline: 2px solid var(--accent); outline-offset: -5px; }
-.number { flex: none; align-self: start; min-width: 26px; height: 26px; padding: 0 5px; font-size: var(--t-md); font-weight: 600; line-height: 26px; text-align: center; font-variant-numeric: tabular-nums; }
+.number { flex: none; align-self: start; min-width: 26px; height: 26px; padding: 0 5px; font: 700 var(--t-md)/26px var(--font-display); text-align: center; }
 .day[data-off] .number { color: var(--danger); }
 .day[data-outside] .number { font-weight: 400; color: var(--ink-3); }
-.day[aria-current] .number { border-radius: 13px 13px 4px 4px; font-weight: 700; background: var(--accent); color: var(--accent-ink); }
+.day[aria-current] .number { border-radius: 8px; font-weight: 800; background: var(--accent); color: var(--accent-ink); }
 .event, .more { flex: none; height: 20px; margin-top: 2px; font-size: var(--t-xs); line-height: 20px; overflow: hidden; white-space: nowrap; }
 .event { position: relative; padding: 0 2px 0 15px; border-radius: 5px; text-overflow: ellipsis; }
 .event::before { content: ""; position: absolute; left: 5px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--color); }
@@ -46,8 +46,10 @@ html, body, #root { height: 100%; }
   .number { align-self: center; }
 }
 
-.occasion { position: relative; display: grid; gap: 2px; padding-left: 36px; }
-.occasion::before { content: ""; position: absolute; left: var(--s-4); top: 18px; width: 10px; height: 10px; border-radius: 3px; background: var(--color); }
+/* The dot has a column of its own, whatever room the row has at its sides. */
+.occasion { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 2px 10px; }
+.occasion > * { grid-column: 2; }
+.occasion::before { content: ""; grid-area: 1 / 1; align-self: center; width: 10px; height: 10px; border-radius: 3px; background: var(--color); }
 .occasion h3 { font-size: var(--t-md); font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
 .occasion p { display: flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .occasion p svg { flex: none; }
@@ -68,7 +70,7 @@ html, body, #root { height: 100%; }
 .ui-field input[type="date"] { padding-inline: 9px 6px; font-variant-numeric: tabular-nums; }
 
 /* Saving stays in reach, however long the form is. */
-.foot { position: sticky; bottom: 0; margin: 0 calc(var(--s-4) * -1); padding: var(--s-3) var(--s-4); background: var(--surface); border-top: 1px solid var(--line); }
+.foot { position: sticky; bottom: 0; margin: 0 calc(var(--s-4) * -1); padding: var(--s-3) var(--s-4); background: var(--raised); border-top: 1px solid var(--line); }
 .ui-page:has(.foot) { padding-bottom: 0; }
 /* What the keyboard reaches rolls clear of it. */
 :is(.ui-main, .ui-frame):has(.foot) { scroll-padding-bottom: 80px; }

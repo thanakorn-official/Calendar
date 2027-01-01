@@ -2223,7 +2223,7 @@ dependencies = [
 
 [[package]]
 name = "noah-calendar"
-version = "1.5.1"
+version = "1.6.0"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -2243,8 +2243,8 @@ dependencies = [
 
 [[package]]
 name = "noah-kit"
-version = "0.12.0"
-source = "git+https://github.com/thanakorn-official/NOAH?rev=debc53dd0551dc1c2dee0f8655587a8279cd4d4a#debc53dd0551dc1c2dee0f8655587a8279cd4d4a"
+version = "0.13.0"
+source = "git+https://github.com/thanakorn-official/NOAH?rev=dd09f25a8c014ad977488cb0906390cf6798d99d#dd09f25a8c014ad977488cb0906390cf6798d99d"
 dependencies = [
  "serde",
  "serde_json",
